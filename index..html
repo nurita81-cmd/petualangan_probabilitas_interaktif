@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PETUALANGAN PROBABILITAS INTERAKTIF — Fase F SMKN 3 BONE</title>
+<style>
+:root{--navy:#123047;--deep:#0b2233;--gold:#ffd166;--mint:#8be0b0;--cream:#fff6dc;--coral:#ff806e;--accent:#4f46e5}
+*{box-sizing:border-box}body{margin:0;background:#0b2233;color:#fff6dc;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:var(--gold);color:#193448;transition:.15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.04)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.wrap{max-width:1100px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;gap:12px;align-items:center}.logo{font-size:32px;background:#1e1b4b;border:2px solid #6366f1;border-radius:15px;padding:8px}
+h1{font-size:clamp(1.3rem,3.8vw,2.1rem);margin:0;color:var(--gold);letter-spacing:-0.5px}.subtitle{color:#b9d5d5;font-size:.92rem;margin-top:3px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#173d50;border:1px solid #396170;border-radius:999px;padding:8px 13px;font-weight:750}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,.75fr);gap:16px}
+.panel{background:#123047;border:1px solid #315667;border-radius:20px;overflow:hidden;box-shadow:0 12px 28px #06131d66}
+.panel-head{padding:13px 16px;background:#183c50;border-bottom:1px solid #315667;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-head h2{font-size:1rem;margin:0}.scene{padding:14px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:14px;border:2px solid #426b70;background:#79c6bc;image-rendering:pixelated}
+.maplegend{font-size:.85rem;color:#bdd6d7;margin:10px 2px 0;line-height:1.6}
+.controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.secondary{background:#2b5667;color:#fff6dc;border:1px solid #477687}.danger{background:#ffb2a6;color:#3b2530}
+.progress{height:9px;background:#0a2332;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;background:linear-gradient(90deg,#78dca5,#ffd166);width:0%;transition:width .3s}
+.content{padding:16px}.eyebrow{color:var(--mint);font-weight:900;letter-spacing:.1em;text-transform:uppercase;font-size:.75rem}
+h3{margin:8px 0 12px;font-size:1.2rem;line-height:1.4}.question{font-size:1.04rem;line-height:1.55}
+.options{display:grid;gap:9px;margin:16px 0 12px}.option{background:#1b465a;border:1px solid #426979;color:#fff6dc;text-align:left;font-weight:650;display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;cursor:pointer}.option .letter{display:grid;place-items:center;min-width:29px;height:29px;border-radius:8px;background:#0b2939;color:var(--gold)}
+.option.correct{background:#1e604b;border-color:#8be0b0}.option.wrong{background:#673d45;border-color:#ff806e}
+.feedback{padding:12px;border-radius:12px;background:#0c2939;line-height:1.5;margin:12px 0}.feedback.good{border:1px solid #55ba8d}.feedback.bad{border:1px solid #ff806e}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}
+.instructions{color:#c4d9d9;font-size:.92rem;line-height:1.6}.key{display:inline-block;border:1px solid #66828a;border-bottom-width:3px;padding:1px 7px;border-radius:6px;color:#fff}
+.footer{text-align:center;color:#87aeb5;font-size:.8rem;padding:18px}
+.modal{position:fixed;inset:0;background:rgba(4,19,29,0.92);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px;z-index:10}
+.modalbox{max-width:540px;width:100%;padding:28px;border-radius:24px;background:linear-gradient(145deg, #123047, #1e1b4b);border:1px solid #6366f1;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6)}
+.treasure{font-size:56px;margin-bottom:10px}
+.login-form{display:grid;gap:12px;margin:20px 0;text-align:left}
+.login-form label{font-size:0.85rem;color:#b9d5d5;font-weight:700}
+.login-form input, .login-form select{width:100%;padding:11px 14px;border-radius:10px;border:1px solid #477687;background:#0b2636;color:#fff;font:inherit;outline:none}
+.login-form input:focus, .login-form select:focus{border-color:#8be0b0}
+.avatar-selector{display:flex;gap:12px;margin-top:4px}
+.avatar-opt{flex:1;padding:10px;background:#0b2636;border:2px solid #477687;border-radius:12px;cursor:pointer;text-align:center;font-weight:bold;transition:.2s}
+.avatar-opt.selected{border-color:var(--gold);background:#173d50;color:var(--gold)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding:12px}.content{padding:14px}.panel-head{padding:12px}.stats{width:100%}.pill{font-size:.85rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🎲</div>
+      <div>
+        <h1>PETUALANGAN PROBABILITAS INTERAKTIF</h1>
+        <div class="subtitle">Media Pembelajaran Kinestetik • SMKN 3 BONE (Fase F)</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="pill">🪙 Skor: <span id="score">0</span></div>
+      <div class="pill">🗝️ Kunci: <span id="keys">0</span>/10</div>
+      <div class="pill">📍 Ronde: <span id="level">1</span>/10</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h2>🧭 Peta Arena Kinestetik</h2><span id="location" class="pill">Gerbang Utama</span></div>
+      <div class="scene">
+        <canvas id="game" width="640" height="400" aria-label="Peta petualangan probabilitas 2D"></canvas>
+        <div class="maplegend">🎮 Gerakkan avatar siswa dengan tombol <span class="key">←</span> <span class="key">↑</span> <span class="key">↓</span> <span class="key">→</span> atau tombol arah di bawah. Dekati tanda ✦ untuk memulai tantangan probabilitas.</div>
+        <div class="controls">
+          <button class="secondary" data-move="up" aria-label="Ke atas">▲</button>
+        </div>
+        <div class="controls">
+          <button class="secondary" data-move="left" aria-label="Ke kiri">◀</button>
+          <button class="secondary" data-move="down" aria-label="Ke bawah">▼</button>
+          <button class="secondary" data-move="right" aria-label="Ke kanan">▶</button>
+          <button id="interact" disabled>Mulai Tantangan ✦</button>
+        </div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>📜 Jurnal Petualang</h2><span class="pill" id="topic">Misi 1</span></div>
+      <div class="content" id="journal">
+        <div class="eyebrow">Misi dimulai</div>
+        <h3>Selamat Datang di Arena Probabilitas!</h3>
+        <p class="instructions">Jelajahi arena, datangi titik tantangan, dan selesaikan 10 soal probabilitas untuk membuka Peti Harta Karun. Pengembang: Nurita, S.Pd.</p>
+        <div class="feedback">🎯 <b>Tujuan Pembelajaran:</b> Menganalisis Peluang Kejadian Majemuk (Saling Lepas, Tidak Saling Lepas, Saling Bebas) & Peluang Bersyarat.</div>
+        <div class="actions"><button id="start">Mulai Petualangan</button><button class="secondary" id="how">Cara Bermain</button></div>
+        <div id="howto" class="feedback hidden">Gunakan tombol pergerakan. Dekati ikon ✦ yang menyala lalu klik "Mulai Tantangan". Jawab soal dengan teliti. Angka soal dan opsi jawaban diacak secara dinamis untuk tiap siswa.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">PETUALANGAN PROBABILITAS INTERAKTIF • SMKN 3 BONE - FASE F • Pengembang: Nurita, S.Pd.</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <div class="treasure">🎲✨</div>
+    <h1 style="color:var(--gold); margin-bottom:4px; font-size:1.6rem;">PETUALANGAN PROBABILITAS INTERAKTIF</h1>
+    <p style="line-height:1.5; color:#c4d9d9; font-size:0.9rem;">Tantangan Kinestetik Peluang Majemuk & Bersyarat (Fase F SMK). Masukkan identitas dan pilih karaktermu!</p>
+    
+    <div class="login-form">
+      <div>
+        <label>Nama Lengkap Siswa:</label>
+        <input type="text" id="inputNama" placeholder="Contoh: Andi Muhammad">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;">
+          <label>Kelas:</label>
+          <input type="text" id="inputKelas" value="XI SMK">
+        </div>
+        <div style="flex:1;">
+          <label>No. Absen:</label>
+          <input type="number" id="inputAbsen" placeholder="15">
+        </div>
+      </div>
+      <div>
+        <label>Pilih Karakter Siswa:</label>
+        <div class="avatar-selector">
+          <div class="avatar-opt selected" id="opt-boy" onclick="selectGender('boy')">👦 Siswa Laki-Laki</div>
+          <div class="avatar-opt" id="opt-girl" onclick="selectGender('girl')">👧 Siswa Perempuan</div>
+        </div>
+      </div>
+    </div>
+    
+    <button id="modalstart" style="width:100%; padding:14px; font-size:1.05rem;">MULAI PETUALANGAN ▶</button>
+  </div>
+</div>
+
+<script>
+// Synthesizer Audio (Web Audio API)
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playAudioTone(freq, type, duration) {
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playSound(type) {
+  if (type === 'correct') {
+    playAudioTone(523.25, 'triangle', 0.1);
+    setTimeout(() => playAudioTone(659.25, 'triangle', 0.2), 100);
+  } else if (type === 'wrong') {
+    playAudioTone(220, 'sawtooth', 0.25);
+  } else if (type === 'step') {
+    playAudioTone(440, 'sine', 0.03);
+  }
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function generateDynamicQuestions() {
+  const list = [];
+
+  // Soal 1: Saling Lepas - Dadu
+  const d1 = randInt(1, 3), d2 = randInt(4, 6);
+  list.push({
+    topic: "Saling Lepas",
+    q: `Sebuah dadu dilempar sekali. Berapa peluang muncul mata dadu ${d1} atau ${d2}?`,
+    correctOption: "2/6",
+    wrongOptions: ["1/6", "3/6", "4/6"],
+    explain: `Kejadian muncul ${d1} dan ${d2} saling lepas. P = P(${d1}) + P(${d2}) = 1/6 + 1/6 = 2/6.`
+  });
+
+  // Soal 2: Saling Lepas - Kartu Bridge
+  list.push({
+    topic: "Saling Lepas",
+    q: "Mengambil 1 kartu acak dari 1 set kartu bridge (52 kartu). Berapa peluang terpilih kartu King atau As?",
+    correctOption: "8/52",
+    wrongOptions: ["4/52", "12/52", "2/52"],
+    explain: "Terdapat 4 kartu King dan 4 kartu As. P(K atau A) = 4/52 + 4/52 = 8/52."
+  });
+
+  // Soal 3: Saling Lepas - Kantong Bola
+  const r3 = randInt(2, 5), b3 = randInt(3, 5), g3 = randInt(4, 6);
+  const tot3 = r3 + b3 + g3;
+  list.push({
+    topic: "Saling Lepas",
+    q: `Dalam kantong terdapat ${r3} bola merah, ${b3} bola biru, dan ${g3} bola hijau. Peluang terambil 1 bola berwarna Merah atau Biru adalah?`,
+    correctOption: `${r3 + b3}/${tot3}`,
+    wrongOptions: [`${r3}/${tot3}`, `${b3}/${tot3}`, `${r3 + g3}/${tot3}`],
+    explain: `Total bola = ${tot3}. P(Merah atau Biru) = ${r3}/${tot3} + ${b3}/${tot3} = ${r3 + b3}/${tot3}.`
+  });
+
+  // Soal 4: Tidak Saling Lepas - Kartu Bridge
+  list.push({
+    topic: "Tidak Saling Lepas",
+    q: "Mengambil 1 kartu dari 1 set kartu bridge. Berapa peluang terpilih kartu bergambar Hati atau kartu As?",
+    correctOption: "16/52",
+    wrongOptions: ["17/52", "13/52", "4/52"],
+    explain: "Ada 13 kartu Hati dan 4 kartu As (dengan 1 kartu As Hati). P = 13/52 + 4/52 - 1/52 = 16/52."
+  });
+
+  // Soal 5: Tidak Saling Lepas - Dadu Genap / Prima
+  list.push({
+    topic: "Tidak Saling Lepas",
+    q: "Sebuah dadu dilempar satu kali. Berapa peluang muncul mata dadu Genap atau bilangan Prima?",
+    correctOption: "5/6",
+    wrongOptions: ["4/6", "3/6", "2/6"],
+    explain: "Genap = {2,4,6}, Prima = {2,3,5}, Irisan = {2}. P = 3/6 + 3/6 - 1/6 = 5/6."
+  });
+
+  // Soal 6: Tidak Saling Lepas - Angka 1-10
+  list.push({
+    topic: "Tidak Saling Lepas",
+    q: "Sebuah angka dipilihkah secara acak dari 1 sampai 10. Berapa peluang terpilih bilangan Genap atau kelipatan 3?",
+    correctOption: "7/10",
+    wrongOptions: ["6/10", "8/10", "5/10"],
+    explain: "Genap = {2,4,6,8,10} (5), Kelipatan 3 = {3,6,9} (3), Irisan = {6} (1). P = (5+3-1)/10 = 7/10."
+  });
+
+  // Soal 7: Saling Bebas - Lempar Koin
+  list.push({
+    topic: "Saling Bebas",
+    q: "Dua buah koin dilempar secara bersamaan. Berapa peluang keduanya menunjukkan muka Angka?",
+    correctOption: "1/4",
+    wrongOptions: ["1/2", "3/4", "1/8"],
+    explain: "Peluang koin I Angka = 1/2, Koin II Angka = 1/2. P = 1/2 × 1/2 = 1/4."
+  });
+
+  // Soal 8: Saling Bebas - Bola dengan Pengembalian
+  const m8 = randInt(2, 4), b8 = randInt(2, 4);
+  const tot8 = m8 + b8;
+  list.push({
+    topic: "Saling Bebas",
+    q: `Kantong berisi ${m8} bola merah dan ${b8} bola biru. Dua bola diambil berturut-turut DENGAN PENGEMBALIAN. Berapa peluang bola pertama Merah dan kedua Biru?`,
+    correctOption: `${m8 * b8}/${tot8 * tot8}`,
+    wrongOptions: [`${m8 + b8}/${tot8 * tot8}`, `${m8 * m8}/${tot8 * tot8}`, `${b8 * b8}/${tot8 * tot8}`],
+    explain: `Karena dikembalikan, pengambilan bersifat independen. P = (${m8}/${tot8}) × (${b8}/${tot8}) = ${m8 * b8}/${tot8 * tot8}.`
+  });
+
+  // Soal 9: Peluang Bersyarat - Tanpa Pengembalian
+  const m9 = 4, b9 = 3, tot9 = 7;
+  list.push({
+    topic: "Peluang Bersyarat",
+    q: `Kantong berisi ${m9} bola merah dan ${b9} bola biru. Dua bola diambil satu per satu TANPA PENGEMBALIAN. Peluang terambil bola pertama Merah DAN kedua Biru adalah?`,
+    correctOption: "12/42",
+    wrongOptions: ["7/42", "12/49", "6/42"],
+    explain: `P(M1) = 4/7. Setelah 1 merah diambil, sisa 6 bola (3 biru). P(B2|M1) = 3/6. P = (4/7) × (3/6) = 12/42.`
+  });
+
+  // Soal 10: Peluang Bersyarat - Dadu Syarat Genap
+  list.push({
+    topic: "Peluang Bersyarat",
+    q: "Sebuah dadu dilempar sekali. Jika diketahui hasilnya adalah angka GENAP, berapa peluang dadu tersebut menunjukkan angka 2?",
+    correctOption: "1/3",
+    wrongOptions: ["1/6", "1/2", "2/3"],
+    explain: "Ruang sampel bersyarat angka genap = {2, 4, 6} (ada 3 anggota). Maka peluang angka 2 = 1/3."
+  });
+
+  // Format soal & acak pilihan jawaban
+  return list.map((item) => {
+    const rawOptions = [
+      { text: item.correctOption, isCorrect: true },
+      ...item.wrongOptions.map(w => ({ text: w, isCorrect: false }))
+    ];
+    const shuffled = shuffleArray(rawOptions);
+    const correctIdx = shuffled.findIndex(o => o.isCorrect);
+
+    return {
+      topic: item.topic,
+      q: item.q,
+      options: shuffled.map(o => o.text),
+      ans: correctIdx,
+      explain: item.explain
+    };
+  });
+}
+
+const missions = [
+  { name: "Misi 1", x: 100, y: 110 },
+  { name: "Misi 2", x: 180, y: 80 },
+  { name: "Misi 3", x: 260, y: 70 },
+  { name: "Misi 4", x: 340, y: 80 },
+  { name: "Misi 5", x: 420, y: 100 },
+  { name: "Misi 6", x: 480, y: 150 },
+  { name: "Misi 7", x: 500, y: 220 },
+  { name: "Misi 8", x: 450, y: 280 },
+  { name: "Misi 9", x: 350, y: 320 },
+  { name: "Misi 10", x: 250, y: 310 }
+];
+
+const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+let player = { x: 48, y: 330, gender: 'boy' }, started = false, active = -1, score = 0, keys = 0, done = new Set(), answered = false;
+let studentData = { name: '', class: '', n: '', gender: 'boy' };
+let dynamicQuestions = [];
+
+const rocks = [{x:180,y:170,r:26},{x:350,y:190,r:23},{x:410,y:75,r:18},{x:175,y:285,r:17},{x:555,y:220,r:22}];
+
+function selectGender(g) {
+  studentData.gender = g;
+  player.gender = g;
+  document.getElementById('opt-boy').classList.toggle('selected', g === 'boy');
+  document.getElementById('opt-girl').classList.toggle('selected', g === 'girl');
+}
+
+function drawStudentAvatar(x, y, gender) {
+  // Seragam Sekolah (Kemeja Putih, Celana/Rok Abu-abu SMK)
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - 7, y - 10, 14, 12);
+  
+  ctx.fillStyle = '#64748b';
+  if (gender === 'boy') {
+    ctx.fillRect(x - 6, y + 2, 5, 10);
+    ctx.fillRect(x + 1, y + 2, 5, 10);
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y + 2);
+    ctx.lineTo(x + 8, y + 2);
+    ctx.lineTo(x + 10, y + 12);
+    ctx.lineTo(x - 10, y + 12);
+    ctx.fill();
+  }
+
+  // Wajah
+  ctx.fillStyle = '#fbcfe8';
+  ctx.beginPath(); ctx.arc(x, y - 16, 8, 0, Math.PI * 2); ctx.fill();
+
+  // Rambut
+  ctx.fillStyle = '#1e293b';
+  if (gender === 'boy') {
+    ctx.beginPath(); ctx.arc(x, y - 18, 8, Math.PI, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(x, y - 16, 10, Math.PI * 0.8, Math.PI * 2.2); ctx.fill();
+  }
+
+  // Mata
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x - 4, y - 17, 2, 2);
+  ctx.fillRect(x + 2, y - 17, 2, 2);
+}
+
+function draw(){
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  
+  // Laut
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<60;i++){
+    let x=(i*97+23)%w, y=(i*53+18)%h;
+    ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+12,y+2); ctx.stroke();
+  }
+
+  // Pulau
+  ctx.fillStyle='#fef08a'; ctx.beginPath();
+  ctx.moveTo(30,75); ctx.quadraticCurveTo(80,25,160,47); ctx.quadraticCurveTo(230,18,300,42);
+  ctx.quadraticCurveTo(400,22,475,55); ctx.quadraticCurveTo(585,40,606,130);
+  ctx.quadraticCurveTo(640,220,570,320); ctx.quadraticCurveTo(500,390,390,365);
+  ctx.quadraticCurveTo(270,395,180,366); ctx.quadraticCurveTo(60,380,36,285);
+  ctx.quadraticCurveTo(5,190,30,75); ctx.fill();
+
+  // Rumput
+  ctx.fillStyle='#4ade80'; ctx.beginPath();
+  ctx.moveTo(48,83); ctx.quadraticCurveTo(105,49,170,64); ctx.quadraticCurveTo(260,38,320,61);
+  ctx.quadraticCurveTo(410,40,490,74); ctx.quadraticCurveTo(570,61,584,137);
+  ctx.quadraticCurveTo(610,230,548,305); ctx.quadraticCurveTo(475,355,385,343);
+  ctx.quadraticCurveTo(270,369,186,345); ctx.quadraticCurveTo(80,354,55,270);
+  ctx.quadraticCurveTo(28,180,48,83); ctx.fill();
+
+  // Jalur Setapak
+  ctx.strokeStyle='#fde047'; ctx.lineWidth=18; ctx.lineCap='round'; ctx.beginPath();
+  ctx.moveTo(48,330); ctx.quadraticCurveTo(85,260,100,110); ctx.quadraticCurveTo(200,60,340,80);
+  ctx.quadraticCurveTo(460,90,480,150); ctx.quadraticCurveTo(520,230,450,280);
+  ctx.quadraticCurveTo(350,330,250,310); ctx.stroke();
+
+  // Batu Dekorasi
+  rocks.forEach((r)=>{
+    ctx.fillStyle='#647b75'; ctx.beginPath(); ctx.ellipse(r.x,r.y,r.r,r.r*.65,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#8ba39a'; ctx.beginPath(); ctx.ellipse(r.x-5,r.y-5,r.r*.55,r.r*.28,-.2,0,Math.PI*2); ctx.fill();
+  });
+
+  // Titik Misi
+  missions.forEach((m,i)=>{
+    if(done.has(i)){
+      ctx.fillStyle='#16a34a'; ctx.beginPath(); ctx.arc(m.x,m.y,16,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='bold 18px sans-serif'; ctx.textAlign='center'; ctx.fillText('✓',m.x,m.y+6);
+    }else{
+      let pulse=(Math.sin(Date.now()/250+i)+1)*2;
+      ctx.fillStyle=active===i?'#f43f5e':'#fbbf24'; ctx.beginPath(); ctx.arc(m.x,m.y,15+pulse,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#1e1b4b'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.fillText('✦',m.x,m.y+5);
+      ctx.fillStyle='#0f172a'; ctx.font='bold 10px sans-serif'; ctx.fillText(i+1,m.x,m.y+27);
+    }
+  });
+
+  // Peti Harta Karun
+  ctx.font='32px serif'; ctx.textAlign='center'; ctx.fillText(keys===10?'🎁':'🧰',580,350);
+  ctx.font='bold 12px sans-serif'; ctx.fillStyle='#1e1b4b'; ctx.fillText('HARTA',580,373);
+
+  // Karakter Siswa
+  drawStudentAvatar(player.x, player.y, player.gender);
+
+  if(!started){ ctx.fillStyle='rgba(5,25,35,.3)'; ctx.fillRect(0,0,w,h); }
+  if(started && keys===10){ ctx.fillStyle='rgba(251,191,36,.2)'; ctx.fillRect(540,310,80,80); }
+  requestAnimationFrame(draw);
+}
+
+function nearMission(){
+  let found=-1;
+  missions.forEach((m,i)=>{
+    if(!done.has(i) && Math.hypot(player.x-m.x, player.y-m.y)<43) found=i;
+  });
+  return found;
+}
+
+function move(dir){
+  if(!started||active>=0) return;
+  let dx=0, dy=0;
+  if(dir==='left') dx=-16;
+  if(dir==='right') dx=16;
+  if(dir==='up') dy=-16;
+  if(dir==='down') dy=16;
+  player.x = Math.max(30, Math.min(610, player.x + dx));
+  player.y = Math.max(40, Math.min(370, player.y + dy));
+  playSound('step');
+  const n = nearMission();
+  document.getElementById('interact').disabled = n<0;
+  document.getElementById('interact').textContent = n>=0 ? 'Mulai Tantangan ✦' : 'Dekati tanda ✦';
+  if(keys===10 && Math.hypot(player.x-580, player.y-350)<55) win();
+}
+
+document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.move)));
+document.addEventListener('keydown',e=>{
+  const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'};
+  if(map[e.key]){ e.preventDefault(); move(map[e.key]); }
+  if(e.key==='Enter' && nearMission()>=0 && active<0) openMission(nearMission());
+});
+
+document.getElementById('start').onclick=()=>begin();
+document.getElementById('modalstart').onclick=()=>{
+  const nama = document.getElementById('inputNama').value.trim();
+  if(!nama){ alert('Silakan masukkan nama Anda terlebih dahulu!'); return; }
+  studentData.name = nama;
+  studentData.class = document.getElementById('inputKelas').value;
+  studentData.n = document.getElementById('inputAbsen').value || '1';
+  document.getElementById('modal').classList.add('hidden');
+  begin();
+};
+
+function begin(){
+  started = true;
+  dynamicQuestions = generateDynamicQuestions();
+  document.getElementById('modal').classList.add('hidden');
+  document.getElementById('journal').innerHTML=`
+    <div class="eyebrow">Misi Aktif</div>
+    <h3>Selamat Bertualang, ${studentData.name}!</h3>
+    <p class="instructions">Gunakan kontrol arah untuk mendatangi tanda ✦ di peta arena probabilitas.</p>
+    <div class="feedback">🧭 Petunjuk: Titik misi yang berhasil diselesaikan akan bertanda centang hijau (✓).</div>
+  `;
+  document.getElementById('location').textContent='Arena Probabilitas';
+}
+
+document.getElementById('how').onclick=()=>document.getElementById('howto').classList.toggle('hidden');
+document.getElementById('interact').onclick=()=>{
+  let n = nearMission();
+  if(n>=0) openMission(n);
+  else if(keys===10 && Math.hypot(player.x-580, player.y-350)<55) win();
+};
+
+function openMission(i){
+  if(done.has(i)) return;
+  active = i; answered = false;
+  document.getElementById('interact').disabled = true;
+  
+  const qData = dynamicQuestions[i];
+  document.getElementById('location').textContent = qData.topic;
+  document.getElementById('topic').textContent = 'Misi ' + (i + 1);
+  
+  let optionsHTML = qData.options.map((o, j) => 
+    `<button class="option" data-answer="${j}">
+       <span class="letter">${String.fromCharCode(65 + j)}</span>
+       <span>${o}</span>
+     </button>`
+  ).join('');
+
+  document.getElementById('journal').innerHTML = `
+    <div class="eyebrow">Materi: ${qData.topic}</div>
+    <h3>Tantangan ${i + 1}</h3>
+    <div class="question"><p>${qData.q}</p></div>
+    <div class="options">${optionsHTML}</div>
+    <div id="feedback"></div>
+    <div class="actions"><button id="back" class="secondary">Kembali ke Peta</button></div>
+  `;
+
+  document.querySelectorAll('[data-answer]').forEach(b => b.onclick = () => answer(i, Number(b.dataset.answer)));
+  document.getElementById('back').onclick = closeMission;
+}
+
+function answer(i, j){
+  if(answered) return;
+  answered = true;
+  const qData = dynamicQuestions[i];
+  const correct = (j === qData.ans);
+
+  document.querySelectorAll('[data-answer]').forEach(b => {
+    b.disabled = true;
+    let n = Number(b.dataset.answer);
+    if(n === qData.ans) b.classList.add('correct');
+    else if(n === j) b.classList.add('wrong');
+  });
+
+  const f = document.getElementById('feedback');
+  f.className = 'feedback ' + (correct ? 'good' : 'bad');
+  f.innerHTML = `
+    <b>${correct ? '🎉 Jawaban Tepat! (+10 Pts & 1 Kunci)' : '🌱 Jawaban Kurang Tepat!'}</b>
+    <p>${qData.explain}</p>
+    ${correct ? '<button id="claim">Ambil Kunci 🗝️</button>' : '<button id="retry">Coba Lagi</button>'}
+  `;
+
+  if(correct){
+    playSound('correct');
+    score += 10; keys++; done.add(i);
+    document.getElementById('score').textContent = score;
+    document.getElementById('keys').textContent = keys;
+    document.getElementById('level').textContent = Math.min(keys + 1, 10);
+    document.getElementById('bar').style.width = (keys / 10 * 100) + '%';
+    
+    document.getElementById('claim').onclick = () => {
+      closeMission();
+      if(keys === 10){
+        document.getElementById('journal').innerHTML = `
+          <div class="eyebrow">10 Kunci Terkumpul!</div>
+          <h3>Buka Peti Harta Karun!</h3>
+          <p class="instructions">Selamat! Kamu menguasai seluruh tantangan. Bergeraklah menuju peti harta karun 🧰 di sudut kanan bawah peta.</p>
+          <div class="feedback good">🏆 Total Skor: ${score} Pts. Dekati lokasi harta karun!</div>
+        `;
+      }
+    };
+  } else {
+    playSound('wrong');
+    document.getElementById('retry').onclick = () => openMission(i);
+  }
+}
+
+function closeMission(){
+  active = -1;
+  document.getElementById('interact').disabled = nearMission() < 0;
+  document.getElementById('interact').textContent = 'Mulai Tantangan ✦';
+  document.getElementById('location').textContent = 'Arena Probabilitas';
+  document.getElementById('journal').innerHTML = `
+    <div class="eyebrow">Jurnal Petualangan</div>
+    <h3>Lanjutkan Pencarian!</h3>
+    <p class="instructions">Gunakan tombol arah untuk menuju titik ✦ berikutnya.</p>
+    <div class="feedback">🗝️ Kunci terkumpul: ${keys} dari 10.</div>
+  `;
+}
+
+function win(){
+  const isPassed = score >= 75;
+  document.getElementById('modal').classList.remove('hidden');
+  document.querySelector('.modalbox').innerHTML = `
+    <div class="treasure">🏆💎</div>
+    <h1 style="color:var(--gold); margin-bottom:4px;">PETUALANGAN SELESAI!</h1>
+    <h2 style="color:#8be0b0; margin-top:0;">Total Skor: ${score} / 100</h2>
+    <p style="color:#fff6dc; font-size:0.95rem;">
+      Siswa: <b>${studentData.name}</b> (${studentData.class} - Absen ${studentData.n})
+    </p>
+    <div class="feedback ${isPassed ? 'good' : 'bad'}" style="text-align:center;">
+      Status KKTP: <b>${isPassed ? 'TUNTAS (≥75%)' : 'PERLU REMEDIAL (<75%)'}</b>
+    </div>
+    <p style="line-height:1.5; color:#c4d9d9; font-size:0.85rem;">
+      Selamat! Kamu telah menguji pemahaman konsep Peluang Kejadian Majemuk & Bersyarat secara kinestetik!
+    </p>
+    <button onclick="location.reload()" style="width:100%; padding:12px; margin-top:8px;">Main Lagi ↻</button>
+  `;
+  document.getElementById('location').textContent = 'Harta Karun!';
+}
+
+draw();
+</script>
+</body>
+</html>
+```[cite: 1]
